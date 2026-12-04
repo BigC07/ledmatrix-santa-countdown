@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1] - 2026-12-03
+
+- `home_name` takes up to 15 characters, up from 12, so a town like
+  FORT LAUDERDALE shows whole on the Santa tracker on Christmas Eve
+  ([#1](https://github.com/BigC07/ledmatrix-santa-countdown/issues/1)). 15 is
+  as long as the card's own longest line, `HE IS HERE NOW!`, so the name fits
+  wherever the tracker's words do: beside the map at 256 columns, alone at 128.
+
 ## [1.2.0] - 2026-11-08
 
 - A twelfth scene, `advent`: an advent calendar of 24 numbered doors in a red

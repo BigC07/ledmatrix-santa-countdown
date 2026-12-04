@@ -1,7 +1,7 @@
 {
   "id": "santa-countdown",
   "name": "Santa's Countdown",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "BigC07",
   "class_name": "SantaCountdownPlugin",
   "entry_point": "manager.py",
@@ -30,6 +30,12 @@
   "vegas_participation": "scroll",
   "versions": [
     {
+      "version": "1.2.1",
+      "released": "2026-12-03",
+      "ledmatrix_min_version": "2.0.0",
+      "notes": "The home name for the Santa tracker takes up to 15 characters, up from 12, so a longer town shows whole on Christmas Eve (issue #1). 15 is as long as the card's own longest line, HE IS HERE NOW!, so the name fits wherever the tracker's words do: beside the map at 256 columns, alone at 128."
+    },
+    {
       "version": "1.2.0",
       "released": "2026-11-08",
       "ledmatrix_min_version": "2.0.0",
@@ -54,7 +60,7 @@
       "notes": "First release. Eight animated scenes drawn in code -- sleigh, snowman, presents, gingerbread, lights, chimney, elves, workshop -- shown in turn (or at random), with the days left until Christmas, and MERRY CHRISTMAS! on the day. Shows from season_start (1 November by default) through Christmas Day and stays off the rest of the year. In Vegas it is one live element the ticker redraws in place, so the card animates while it scrolls (core 3.8.0+; older cores get a still frame), and it moves to the next scene every lap, even with nothing else in the rotation."
     }
   ],
-  "last_updated": "2026-11-08",
+  "last_updated": "2026-12-03",
   "stars": 0,
   "downloads": 0,
   "verified": false,

@@ -1,6 +1,6 @@
 # Santa's Countdown
 
-**Version 1.2.0** (2026-11-08) · by [BigC07](https://github.com/BigC07) · [Changelog](CHANGELOG.md)
+**Version 1.2.1** (2026-12-03) · by [BigC07](https://github.com/BigC07) · [Changelog](CHANGELOG.md)
 
 An animated countdown to Christmas for [LEDMatrix](https://github.com/ChuckBuilds/LEDMatrix),
 made for kids. Every time it comes round it shows a different scene, and every scene moves.
@@ -47,7 +47,7 @@ The plugin loads no image files: all the art is code, in `santa_scenes.py`.
 | `order` | `in_turn` | `in_turn` goes through them one after another; `random` picks a different one each time, never the one just shown. |
 | `time_format` | `12h` | The clock scene's time: `12h` (4:32:15 PM) or `24h` (16:32:15). |
 | `nice_list` | `[]` | Names on Santa's Nice List, up to 12 letters each. Empty: `EVERYONE`. |
-| `home_name` | `""` | Your town, shown as the place Santa is over in the hour it is midnight at home. |
+| `home_name` | `""` | Your town, up to 15 characters, shown as the place Santa is over in the hour it is midnight at home. |
 | `home_location` | `""` | `latitude, longitude` of home (e.g. `39.74, -104.99`): a blinking white dot on the tracker's map. The time zone is the core's. |
 | `season_start` | `11-01` | Month-day to start showing. It stays up through Christmas Day and shows nothing the rest of the year, so it can stay enabled all year. |
 | `animation_fps` | `6` | Animation steps per second in normal rotation. |

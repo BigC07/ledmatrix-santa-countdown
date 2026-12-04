@@ -91,9 +91,9 @@
     "home_name": {
       "type": "string",
       "title": "Home name",
-      "maxLength": 12,
+      "maxLength": 15,
       "default": "",
-      "description": "Your town, for the Santa tracker: it shows as the place Santa is over in the hour it is midnight at home (e.g. DENVER)"
+      "description": "Your town, up to 15 characters, for the Santa tracker: it shows as the place Santa is over in the hour it is midnight at home (e.g. DENVER)"
     },
     "home_location": {
       "type": "string",

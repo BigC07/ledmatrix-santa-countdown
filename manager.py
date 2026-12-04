@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional
 
 from src.plugin_system.base_plugin import BasePlugin
 
-from santa_scenes import ELF_SCENES, SCENES, TIMED, render
+from santa_scenes import ELF_SCENES, HOME_NAME_MAX, SCENES, TIMED, render
 
 try:  # core 3.8.0+
     from src.plugin_system.vegas_elements import VegasElement
@@ -57,7 +57,7 @@ def _season_start(raw: Any) -> tuple:
 
 def _home(config: Dict[str, Any]) -> Dict[str, Any]:
     """The tracker's home: a name, and "lat, lon" if given (a white dot on the map)."""
-    home: Dict[str, Any] = {"name": str(config.get("home_name") or "").strip()[:12],
+    home: Dict[str, Any] = {"name": str(config.get("home_name") or "").strip()[:HOME_NAME_MAX],
                             "lat": None, "lon": None}
     try:
         lat, lon = (float(p) for p in str(config.get("home_location") or "").split(","))

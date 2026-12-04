@@ -1340,6 +1340,11 @@ OCEAN = (0, 0, 45)
 #: For previews and tests, which pass no time: 7:30 PM on Christmas Eve in
 #: New York, Santa over England.
 TRACKER_DEMO_H = 24.5
+#: The longest home_name the tracker shows: as long as the card's own longest
+#: line, HE IS HERE NOW!, so the name fits wherever the card's words do (from
+#: column 134 on a 256 card, from 2 on a 128). Up to 1.2.0 it was 12, too
+#: short for a 14-letter town.
+HOME_NAME_MAX = 15
 
 
 def _west(lon: float) -> float:
