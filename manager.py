@@ -131,10 +131,11 @@ class SantaCountdownPlugin(BasePlugin):
     def _today(self) -> date:
         return self._now().date()
 
-    def _frame(self, scene: str, days: int, phase: int, width: int, height: int):
+    def _frame(self, scene: str, days: int, phase: int, width: int, height: int,
+               step: Optional[int] = None):
         return render(scene, days, phase, width, height,
                       now=self._now() if scene in TIMED else None, hour24=self.hour24,
-                      names=self.names, home=self.home)
+                      names=self.names, home=self.home, step=step)
 
     def _days_until_christmas(self) -> int:
         today = self._today()
@@ -198,7 +199,11 @@ class SantaCountdownPlugin(BasePlugin):
             self.logger.debug("Vegas turn %d: %s", self._turn, self._scene)
 
     def _vegas_frame(self, scene: str, at: float, width: int, height: int):
-        return self._frame(scene, self.days, self._phase(at, self.vegas_hz), width, height)
+        # The ticker redraws vegas_animation_hz times a second, so the tracker's
+        # loop takes its step from the phase too: one step per redraw at any
+        # rate. By the clock he skipped points below 1 Hz (review of 1.2.2).
+        phase = self._phase(at, self.vegas_hz)
+        return self._frame(scene, self.days, phase, width, height, step=phase)
 
     def get_vegas_elements(self) -> Optional[List[Any]]:
         if VegasElement is None:

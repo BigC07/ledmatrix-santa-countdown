@@ -1433,8 +1433,9 @@ def _world_map(img: Image.Image, x0: int, y0: int, st: Dict, phase: int, home, h
     step per `step` -- a second on the wall; `phase` when None -- facing the way
     he goes, west along the top and turned round east along the bottom, two
     sparkles behind him. The loop's centre is his true spot, moved in only as
-    far as keeps the whole loop on the card and left of column `right` (the
-    words; the card's edge when None). The lit land follows his true spot."""
+    far as keeps the whole loop on the card and no further right than column
+    `right` (the last column he may touch; the card's edge when None). The lit
+    land follows his true spot."""
     mw, mh = (64, 13) if half else (128, 26)
     px = img.load()
     for y in range(mh):
@@ -1505,7 +1506,7 @@ def tracker_words(days: int, now=None, home=None):
 
 
 def scene_tracker(days: int, phase: int, width: int, now=None, hour24: bool = False,
-                  home=None) -> Image.Image:
+                  home=None, step=None) -> Image.Image:
     """Santa's journey on Christmas Eve, worked out from the clock alone (no
     feed to go dead on the night): he flies west with midnight, from Kiribati
     at 10:00 UTC on the 24th round the world and home by 11:00 UTC on the 25th.
@@ -1514,14 +1515,18 @@ def scene_tracker(days: int, phase: int, width: int, now=None, hour24: bool = Fa
     The map and the words side by side on a wide card; the words alone at 128
     columns; the map alone at 64. `home` is {"name", "lat", "lon"}, all optional:
     the name stands in for the place in the hour it is midnight at home.
-    On the map Santa flies a little loop over where he is, a step a second by
-    the clock (so 1 Hz in Vegas and in normal rotation alike); with no `now`,
-    a step per `phase`, which keeps previews and tests the same every run."""
+    On the map Santa flies a little loop over where he is, one step per `step`.
+    In Vegas the plugin passes its phase, so he takes one step each time the
+    ticker redraws him, at any vegas_animation_hz. Without `step` he steps by
+    the clock, a step a second at any frame rate, on the same half second as
+    the countdown's digits; with no `now` either, a step per `phase`, which
+    keeps previews and tests the same every run."""
     img = Image.new("RGB", (width, H))
     home = home or {}
     st, lines = tracker_words(days, now, home)
     t = _draw(img)
-    step = (phase if now is None else int(now.timestamp())) % len(TRACKER_LOOP)
+    if step is None:
+        step = phase if now is None else round(now.timestamp())
 
     def say(x, y, parts):
         for s, c in parts:
@@ -1603,10 +1608,13 @@ TIMED = frozenset({"clock", "tracker"})
 NAMED = frozenset({"nicelist"})
 #: Scenes that mark home: render() passes `home` ({"name", "lat", "lon"}).
 HOMED = frozenset({"tracker"})
+#: Scenes that take an animation step of their own: render() passes `step`
+#: (the plugin's Vegas phase; None elsewhere, and the scene keeps time itself).
+STEPPED = frozenset({"tracker"})
 
 
 def render(name: str, days: int, phase: int, width: int, height: int = H,
-           now=None, hour24: bool = False, names=(), home=None) -> Image.Image:
+           now=None, hour24: bool = False, names=(), home=None, step=None) -> Image.Image:
     """One frame of a scene, width x height. Taller panels get it scaled up whole,
     but never so far that fewer than 64 columns are left to draw in (a 64x64 panel
     shows the 64-wide card, centred, rather than a cramped 32-wide one doubled).
@@ -1622,6 +1630,8 @@ def render(name: str, days: int, phase: int, width: int, height: int = H,
         kw["names"] = names
     if name in HOMED:
         kw["home"] = home
+    if name in STEPPED:
+        kw["step"] = step
     img = SCENES[name](days, phase, w, **kw)
     if scale > 1:
         img = img.resize((img.width * scale, H * scale), Image.NEAREST)
