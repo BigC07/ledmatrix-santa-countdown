@@ -1,7 +1,7 @@
 {
   "id": "santa-countdown",
   "name": "Santa's Countdown",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "author": "BigC07",
   "class_name": "SantaCountdownPlugin",
   "entry_point": "manager.py",
@@ -29,6 +29,12 @@
   ],
   "vegas_participation": "scroll",
   "versions": [
+    {
+      "version": "1.2.2",
+      "released": "2026-12-24",
+      "ledmatrix_min_version": "2.0.0",
+      "notes": "On the Santa tracker, Santa can be seen flying. He moves west with midnight, which on the tracker's small world map is about a pixel every quarter of an hour, so on Christmas Eve he looked parked. Now he flies a little loop over where he is, a step a second at any frame rate, turning to face the way he is going, with a two-pixel sparkle trail behind him. Rudolph's nose is always lit; it used to blink to a dim red that vanished on LED panels. Where he is, the lit land and the countdown are unchanged, and at the map's edges the loop stays inside the card and clear of the words."
+    },
     {
       "version": "1.2.1",
       "released": "2026-12-03",
@@ -60,7 +66,7 @@
       "notes": "First release. Eight animated scenes drawn in code -- sleigh, snowman, presents, gingerbread, lights, chimney, elves, workshop -- shown in turn (or at random), with the days left until Christmas, and MERRY CHRISTMAS! on the day. Shows from season_start (1 November by default) through Christmas Day and stays off the rest of the year. In Vegas it is one live element the ticker redraws in place, so the card animates while it scrolls (core 3.8.0+; older cores get a still frame), and it moves to the next scene every lap, even with nothing else in the rotation."
     }
   ],
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-24",
   "stars": 0,
   "downloads": 0,
   "verified": false,

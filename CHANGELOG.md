@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.2] - 2026-12-24
+
+- On the Santa tracker, Santa can be seen flying. He moves west with midnight,
+  which on the tracker's small world map (128 pixels for 360 degrees) is about
+  a pixel every quarter of an hour, so on Christmas Eve he looked parked. Now
+  he flies a little loop over where he is, a step a second at any frame rate,
+  turning to face the way he is going, with a two-pixel sparkle trail behind
+  him. Where he is, the lit land and the countdown are unchanged, and at the
+  map's edges the loop stays inside the card and clear of the words.
+- Rudolph's nose on the tracker is always lit. It used to blink to a dim red,
+  which vanished on LED panels.
+
 ## [1.2.1] - 2026-12-03
 
 - `home_name` takes up to 15 characters, up from 12, so a town like

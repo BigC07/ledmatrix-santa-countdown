@@ -1336,6 +1336,19 @@ ROUTE = ((10, "KIRIBATI", 1.9, 179.0), (12, "NEW ZEALAND", -41, 174), (13, "SOLO
          (35, "NORTH POLE", 85, -160))
 TAKEOFF_H, HOME_H = ROUTE[0][0], ROUTE[-1][0]
 SLEIGH_TINY = ["..W....", "..RR...", ".RRRS..", "YRRRRRY", ".Y...Y."]
+#: The same sleigh turned round, for the leg of the loop that goes back east.
+SLEIGH_TINY_EAST = [row[::-1] for row in SLEIGH_TINY]
+#: Santa moves with midnight, about a pixel every quarter hour on this map, so
+#: on his true spot alone he looked parked (the owner, 2026-12-24: "Santa is not
+#: moving on map"). He flies this loop over where he is instead, a step a second:
+#: west along the top, back east along the bottom (anticlockwise on the card).
+TRACKER_LOOP = ((4, 0), (3, -2), (0, -3), (-3, -2), (-4, 0), (-3, 2), (0, 3), (3, 2))
+TRACKER_LOOP_HALF = ((2, 0), (1, -1), (0, -1), (-1, -1), (-2, 0), (-1, 1), (0, 1), (1, 1))
+#: Where the sleigh's pixels sit round its centre (sx, sy): pasted at
+#: (sx - 3, sy - 3), 7 wide and 5 tall; Rudolph's nose 5 px ahead of the centre,
+#: in its row, and two sparkles of trail 5 and 7 px behind.
+SLEIGH_DX, SLEIGH_DY = 3, 3
+NOSE_AHEAD, TRAIL_BEHIND = 5, (5, 7)
 OCEAN = (0, 0, 45)
 #: For previews and tests, which pass no time: 7:30 PM on Christmas Eve in
 #: New York, Santa over England.
@@ -1388,9 +1401,40 @@ def _land(x: int, y: int, visited: bool, phase: int):
     return GOLD if (h + phase * 7919) % 11 == 0 else (0, 140, 0)
 
 
-def _world_map(img: Image.Image, x0: int, y0: int, st: Dict, phase: int, home, half: bool) -> None:
-    """The map at x0, y0: 128 x 26, or 64 x 13 if `half`. Santa's sleigh,
-    Rudolph's nose blinking ahead of it; home a blinking white dot."""
+def _faces_west(loop, k: int) -> bool:
+    """Whether step k of a loop goes west, to the next step: the way the
+    sleigh faces. A step straight up or down keeps west on the top half."""
+    d = loop[(k + 1) % len(loop)][0] - loop[k][0]
+    return d < 0 if d else loop[k][1] <= 0
+
+
+def _loop_reach(loop):
+    """How far the sleigh, its nose and its trail reach from the loop's centre
+    over the whole loop: (left, right, up, down), in pixels."""
+    w, h = len(SLEIGH_TINY[0]), len(SLEIGH_TINY)
+    left = right = up = down = 0
+    for k, (dx, dy) in enumerate(loop):
+        ahead = -1 if _faces_west(loop, k) else 1
+        xs = [dx - SLEIGH_DX, dx - SLEIGH_DX + w - 1, dx + ahead * NOSE_AHEAD]
+        xs += [dx - ahead * t for t in TRAIL_BEHIND]
+        left, right = max(left, -min(xs)), max(right, max(xs))
+        up, down = max(up, SLEIGH_DY - dy), max(down, dy - SLEIGH_DY + h - 1)
+    return left, right, up, down
+
+
+def _world_map(img: Image.Image, x0: int, y0: int, st: Dict, phase: int, home, half: bool,
+               step: Optional[int] = None, right: Optional[int] = None) -> None:
+    """The map at x0, y0: 128 x 26, or 64 x 13 if `half`; home a blinking white
+    dot; Santa's sleigh with Rudolph's nose lit ahead of it.
+
+    Santa moves with midnight, about a pixel every quarter hour on this map, so
+    drawn on his true spot alone he looked parked. He flies a loop over where
+    he is instead (TRACKER_LOOP, or TRACKER_LOOP_HALF on the small map), one
+    step per `step` -- a second on the wall; `phase` when None -- facing the way
+    he goes, west along the top and turned round east along the bottom, two
+    sparkles behind him. The loop's centre is his true spot, moved in only as
+    far as keeps the whole loop on the card and left of column `right` (the
+    words; the card's edge when None). The lit land follows his true spot."""
     mw, mh = (64, 13) if half else (128, 26)
     px = img.load()
     for y in range(mh):
@@ -1411,9 +1455,20 @@ def _world_map(img: Image.Image, x0: int, y0: int, st: Dict, phase: int, home, h
     if home.get("lat") is not None and home.get("lon") is not None and phase % 2 == 0:
         hx, hy = at(float(home["lat"]), float(home["lon"]))
         d.rectangle([hx, hy, hx + 1, hy + 1], fill=WHITE)
-    sx, sy = at(st["lat"], st["lon"]) if st["mode"] == "fly" else (x0 + mw // 2, y0 + 1)
-    paste(img, sprite(SLEIGH_TINY), sx - 3, sy - 3)
-    d.point([(sx - 5, sy)], fill=RUDOLPH if phase % 2 else (120, 0, 0))
+    cx, cy = at(st["lat"], st["lon"]) if st["mode"] == "fly" else (x0 + mw // 2, y0 + 1)
+    loop = TRACKER_LOOP_HALF if half else TRACKER_LOOP
+    reach_l, reach_r, reach_u, reach_d = _loop_reach(loop)
+    last = img.width - 1 if right is None else min(right, img.width - 1)
+    cx = max(reach_l, min(last - reach_r, cx))
+    cy = max(reach_u, min(img.height - 1 - reach_d, cy))
+    k = (phase if step is None else step) % len(loop)
+    sx, sy = cx + loop[k][0], cy + loop[k][1]
+    ahead = -1 if _faces_west(loop, k) else 1
+    near, far = (GOLD, WHITE) if k % 2 == 0 else (WHITE, GOLD)
+    for dist, colour in zip(TRAIL_BEHIND, (near, far)):
+        d.point([(sx - ahead * dist, sy)], fill=colour)
+    paste(img, sprite(SLEIGH_TINY if ahead < 0 else SLEIGH_TINY_EAST), sx - SLEIGH_DX, sy - SLEIGH_DY)
+    d.point([(sx + ahead * NOSE_AHEAD, sy)], fill=RUDOLPH)
 
 
 def tracker_words(days: int, now=None, home=None):
@@ -1458,25 +1513,32 @@ def scene_tracker(days: int, phase: int, width: int, now=None, hour24: bool = Fa
     where he is and how long till he's here. Before then: the days to take-off.
     The map and the words side by side on a wide card; the words alone at 128
     columns; the map alone at 64. `home` is {"name", "lat", "lon"}, all optional:
-    the name stands in for the place in the hour it is midnight at home."""
+    the name stands in for the place in the hour it is midnight at home.
+    On the map Santa flies a little loop over where he is, a step a second by
+    the clock (so 1 Hz in Vegas and in normal rotation alike); with no `now`,
+    a step per `phase`, which keeps previews and tests the same every run."""
     img = Image.new("RGB", (width, H))
     home = home or {}
     st, lines = tracker_words(days, now, home)
     t = _draw(img)
+    step = (phase if now is None else int(now.timestamp())) % len(TRACKER_LOOP)
 
     def say(x, y, parts):
         for s, c in parts:
             t.text((x, y), s, font=font(8), fill=c)
             x += text_width(s, 8)
     if width >= 192:
-        _world_map(img, 2, 3, st, phase, home, half=False)
+        words_x = 134
+        # One dark column between Santa's loop and the words: a sparkle against
+        # the first letter reads as part of it on the panel.
+        _world_map(img, 2, 3, st, phase, home, half=False, step=step, right=words_x - 2)
         for y, ln in zip((3, 13, 23), lines):
-            say(134, y, ln)
+            say(words_x, y, ln)
     elif width >= 96:
         for y, ln in zip((3, 13, 23), lines):
             say(2, y, ln)
     else:
-        _world_map(img, (width - 64) // 2, 9, st, phase, home, half=True)
+        _world_map(img, (width - 64) // 2, 9, st, phase, home, half=True, step=step)
     stars(img, width // 10, 3, phase)
     return img
 
